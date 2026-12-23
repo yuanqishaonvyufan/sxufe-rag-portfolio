@@ -1,0 +1,17 @@
+services:
+  web:
+    image: sxufe-rag-local:web-atomic-pg
+    environment:
+      SXUFE_QA_ENGINE: atomic
+      SXUFE_COVERAGE_PLANNER: "0"
+      SXUFE_SEPARATE_REVIEW: "1"
+      SXUFE_SCOPE_FIRST_REVIEW: "1"
+      SXUFE_QUOTED_TRUTH: "1"
+      SXUFE_SOURCE_INVENTORY: "1"
+      SXUFE_SOURCE_INVENTORY_CACHE: /app/source_inventory
+      SXUFE_POSTGRES_DSN_FILE: /run/secrets/postgres_dsn
+    secrets:
+      - postgres_dsn
+secrets:
+  postgres_dsn:
+    file: ./outputs/postgres_migration_20261207/container_dsn.txt

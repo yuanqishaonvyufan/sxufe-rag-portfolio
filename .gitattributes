@@ -1,0 +1,6 @@
+# 历史检索回归按原始字节计算 SHA-256。
+/src/chinese_tokenizer.py -text
+/src/bm25_search.py -text
+/src/retrieval_terms.txt -text
+/src/retrieval_metrics.py -text
+/prompts/** -text

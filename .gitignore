@@ -1,0 +1,54 @@
+# Python 与本机环境
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
+.ipynb_checkpoints/
+
+# 密钥及编辑器本机配置
+.env
+.env.*
+!.env.example
+.idea/
+.vscode/
+Thumbs.db
+Desktop.ini
+*.log
+
+# 原件副本、可再生成阅读包及机器相关验收材料默认留在本机
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+outputs/
+
+# Web 构建产物与浏览器报告
+frontend/node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+*.tsbuildinfo
+
+# 本机知识库与含来源正文的评测资料
+knowledge_base/
+evaluation/*.csv
+evaluation/*.json
+docs/task07/evidence/
+
+# Task06 本机验收证据。Git 中保留交付导航和架构文档。
+/docs/task06/final_testing/
+/docs/task06/local_acceptance/
+/docs/task06/optimization/
+/docs/task06/remote_testing/
+/docs/task06/research/
+/docs/task06/screenshots/
+/docs/task06/notice_expansion.md
+/docs/task06/run_guide.md
+/docs/task06/testing_report.md

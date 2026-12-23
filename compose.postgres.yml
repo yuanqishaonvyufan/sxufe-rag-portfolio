@@ -1,0 +1,32 @@
+name: sxufe-rag-postgresql
+services:
+  postgres:
+    image: postgres@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9
+    container_name: sxufe-rag-postgres
+    restart: unless-stopped
+    command: [postgres, -c, shared_buffers=64MB, -c, max_connections=40]
+    environment:
+      POSTGRES_USER: sxufe
+      POSTGRES_DB: sxufe_rag
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+    secrets: [postgres_password]
+    ports: ["127.0.0.1:15433:5432"]
+    volumes: ["postgres-data:/var/lib/postgresql/data"]
+    networks: [milvus]
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U sxufe -d sxufe_rag"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    mem_limit: 512m
+secrets:
+  postgres_password:
+    file: ./outputs/postgres_migration_20261207/password.txt
+volumes:
+  postgres-data:
+    external: true
+    name: sxufe-rag-postgres-data
+networks:
+  milvus:
+    external: true
+    name: milvus

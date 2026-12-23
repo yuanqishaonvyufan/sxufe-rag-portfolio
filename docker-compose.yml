@@ -1,0 +1,98 @@
+name: sxufe-rag-local
+
+services:
+  web:
+    image: sxufe-rag-local:web-atomic-pg
+    build: .
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+    stop_grace_period: 490s
+    ports:
+      - "127.0.0.1:${SXUFE_DOCKER_PORT:-8018}:8000"
+    environment:
+      SXUFE_WEB_DATA: /app/runtime
+      SXUFE_BM25_CACHE: /app/runtime/bm25_cache
+      SXUFE_DASHSCOPE_KEY_FILE: /run/secrets/dashscope
+      SXUFE_MILVUS_URI: http://milvus-standalone:19530
+      SXUFE_MILVUS_HEALTH_URL: http://milvus-standalone:9091/healthz
+      SXUFE_MILVUS_TOKEN: ${SXUFE_MILVUS_TOKEN:-}
+      SXUFE_WEB_CAPTURE_TRACE: "0"
+      SXUFE_QA_ENGINE: atomic
+      SXUFE_COVERAGE_PLANNER: "0"
+      SXUFE_SEPARATE_REVIEW: "1"
+      SXUFE_SCOPE_FIRST_REVIEW: "1"
+      SXUFE_QUOTED_TRUTH: "1"
+      SXUFE_OPERATIONS_DIR: /app/operations
+      SXUFE_DAY_GENERATION_TOKENS: "10000000"
+      SXUFE_DAY_REQUEST_LIMIT: "300"
+      SXUFE_SOURCE_INVENTORY: "1"
+      SXUFE_SOURCE_INVENTORY_CACHE: /app/source_inventory
+      SXUFE_ENABLE_UPLOADS: "1"
+      SXUFE_POSTGRES_DSN_FILE: /run/secrets/postgres_dsn
+    secrets:
+      - dashscope
+      - postgres_dsn
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    volumes:
+      - type: bind
+        source: ./outputs/operations
+        target: /app/operations
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./data/raw/uploads
+        target: /app/data/raw/uploads
+        bind:
+          create_host_path: false
+      - type: volume
+        source: runtime
+        target: /app/runtime
+      - type: bind
+        source: ./data/raw
+        target: /app/data/raw
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./knowledge_base
+        target: /app/knowledge_base
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./outputs/source_inventory
+        target: /app/source_inventory
+        read_only: true
+        bind:
+          create_host_path: false
+    networks:
+      - milvus
+    healthcheck:
+      test: ["CMD", "python", "-m", "src.serve_local_container", "--check"]
+      interval: 15s
+      timeout: 8s
+      retries: 3
+      start_period: 20s
+    logging:
+      options:
+        max-size: 5m
+        max-file: "3"
+
+secrets:
+  dashscope:
+    file: ./outputs/task07/private/dashscope.key
+  postgres_dsn:
+    file: ./outputs/postgres_migration_20261207/container_dsn.txt
+
+volumes:
+  runtime:
+
+networks:
+  milvus:
+    external: true
+    name: ${SXUFE_DOCKER_MILVUS_NETWORK:-milvus}
